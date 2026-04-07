@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RYU // COMBO NOTE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap');
+:root{
+  --red:#e8002d;--red-dim:#5a0012;--gold:#c9a84c;--gold-dim:#5a4820;
+  --bg:#09090e;--bg2:#111119;--bg3:#181825;--border:#252535;
+  --text:#e8e8f2;--dim:#5a5a72;
+  --plus:#3dff6e;--minus:#ff4455;--neu:#555;
+  --dr:#00d97e;--admin:#7c6aff;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:13px;min-height:100vh;overflow-x:hidden;}
+
+header{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:2px solid var(--red);display:flex;align-items:center;justify-content:space-between;padding:0 14px;height:48px;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;}
+.logo span{color:var(--red);}
+.hright{display:flex;align-items:center;gap:8px;}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex-shrink:0;transition:background .3s;}
+.sdot.ok{background:var(--plus);}
+.sdot.err{background:var(--minus);}
+.sdot.spin{background:var(--gold);animation:blink .7s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+.abtn{padding:4px 10px;border-radius:4px;font-size:11px;border:1px solid var(--admin);color:var(--admin);background:transparent;cursor:pointer;font-family:'Bebas Neue',sans-serif;letter-spacing:1px;white-space:nowrap;}
+.abtn.on{background:var(--admin);color:#fff;}
+
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:48px;z-index:99;}
+.tab{flex:1;height:50px;display:flex;align-items:center;justify-content:center;gap:2px;flex-direction:column;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:1px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;user-select:none;}
+.tab .ti{font-size:14px;}
+.tab.active{color:var(--red);border-bottom-color:var(--red);}
+.tab:hover:not(.active){color:var(--text);}
+
+.page{display:none;padding:12px;max-width:900px;margin:0 auto;}
+.page.active{display:block;}
+
+.inp{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:13px;outline:none;width:100%;transition:border-color .15s;}
+.inp:focus{border-color:var(--gold);}
+.inp::placeholder{color:var(--dim);}
+textarea.inp{resize:vertical;min-height:52px;font-size:12px;line-height:1.6;}
+.sec{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:3px;color:var(--dim);padding-bottom:4px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.cb{padding:4px 10px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--dim);font-size:11px;cursor:pointer;transition:all .12s;white-space:nowrap;user-select:none;}
+.cb.on{background:var(--red);border-color:var(--red);color:#fff;}
+.cb.gold{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.1);}
+.btn{padding:8px 14px;border-radius:6px;font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;cursor:pointer;border:none;transition:all .12s;}
+.bs{background:var(--red);color:#fff;flex:1;}.bs:hover{background:#ff1a4a;}
+.bc{background:var(--bg3);color:var(--dim);border:1px solid var(--border);}
+.bn{background:var(--bg3);color:var(--gold);border:1px solid var(--gold-dim);}
+
+.ab{display:inline-block;padding:2px 5px;border-radius:3px;font-size:10px;font-weight:700;}
+.ab-通常{background:#1a2a3a;color:#6ab0ff;}.ab-特殊{background:#1a2a1a;color:#6aff9a;}
+.ab-必殺技{background:#2a1a1a;color:#ff8c6a;}.ab-スーパーアーツ{background:#2a1a2a;color:var(--gold);}
+.ab-投げ{background:#2a2a1a;color:#e0ff6a;}.ab-ジャンプ{background:#1a1a2a;color:#c06aff;}
+.ab-ドライブシステム{background:#002a2a;color:#6ae8e8;}.ab-DR{background:#002a1a;color:var(--dr);}
+.adv{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;}
+.pos{color:var(--plus);}.neg{color:var(--minus);}.neu{color:var(--neu);}.kd{color:var(--gold);}
+
+.twrap{overflow-x:auto;border:1px solid var(--border);border-radius:8px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{background:var(--bg3);padding:6px 8px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dim);white-space:nowrap;border-bottom:1px solid var(--border);}
+th:first-child{text-align:left;}
+td{padding:5px 8px;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap;vertical-align:middle;}
+td:first-child{text-align:left;}
+tr:last-child td{border-bottom:none;}
+tr{cursor:pointer;transition:background .1s;}
+tr:hover{background:var(--bg3);}
+.mn{font-weight:700;}.mc2{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);}
+.abtn2{display:inline-block;padding:2px 6px;border-radius:3px;background:var(--red-dim);color:#fff;font-size:10px;cursor:pointer;border:1px solid var(--red);}
+.abtn2:hover{background:var(--red);}
+
+.egrid{display:grid;gap:12px;}
+@media(min-width:720px){.egrid{grid-template-columns:1fr 300px;align-items:start;}}
+.sbox{display:flex;flex-wrap:wrap;gap:5px;min-height:48px;padding:9px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;align-items:center;}
+.sch{display:flex;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:5px;padding:4px 7px;}
+.sch:hover{border-color:var(--red);}
+.sn2{font-size:11px;font-weight:700;}.scmd{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);}
+.sdel{color:var(--dim);cursor:pointer;font-size:13px;padding:0 2px;}.sdel:hover{color:var(--red);}
+.sarr{color:var(--dim);font-size:14px;}
+.stats{display:flex;gap:6px;}
+.stat{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 8px;text-align:center;}
+.slb{font-size:9px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.svl{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);line-height:1.2;}
+.pal{display:flex;flex-direction:column;gap:7px;}
+.pchips{display:flex;flex-wrap:wrap;gap:4px;}
+.pc{padding:4px 7px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;cursor:pointer;transition:all .12s;display:flex;flex-direction:column;gap:1px;}
+.pc:hover{background:var(--bg2);border-color:var(--red);}
+.pc:active{transform:scale(.93);}
+.pn{font-size:10px;font-weight:700;}.pcmd2{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);}
+.pc.p-必殺技{border-color:#3a2215;}.pc.p-スーパーアーツ{border-color:var(--gold-dim);}.pc.p-DR{border-color:#003a20;}
+
+.clist{display:flex;flex-direction:column;gap:9px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color .15s;}
+.card:hover{border-color:var(--red-dim);}
+.chead{display:flex;align-items:flex-start;justify-content:space-between;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--bg3);gap:8px;}
+.ctitle{font-weight:700;font-size:13px;}
+.cdmg{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);white-space:nowrap;}
+.cbody{padding:9px 12px;}
+.cseq{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-bottom:6px;}
+.cmini{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:2px 5px;font-size:10px;font-weight:700;white-space:nowrap;}
+.carr{color:var(--dim);font-size:11px;}
+.cmeta{display:flex;gap:5px;align-items:center;font-size:11px;color:var(--dim);flex-wrap:wrap;}
+.cac{display:flex;gap:4px;margin-left:auto;}
+.xb{padding:3px 6px;border-radius:3px;font-size:11px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--dim);transition:all .12s;}
+.xb:hover{color:var(--text);border-color:var(--dim);}
+.xb.del:hover{color:var(--minus);border-color:var(--minus);}
+.stag{display:inline-block;padding:2px 6px;border-radius:9px;font-size:10px;border:1px solid var(--gold-dim);color:var(--gold);background:rgba(201,168,76,.07);}
+.ptag{display:inline-block;padding:2px 6px;border-radius:9px;font-size:10px;border:1px solid #333;color:#666;}
+.okbox{margin-top:6px;padding:5px 8px;background:rgba(0,217,126,.05);border:1px solid rgba(0,217,126,.18);border-radius:5px;}
+.oklbl{color:var(--dr);font-family:'Bebas Neue',sans-serif;letter-spacing:2px;font-size:10px;margin-bottom:3px;}
+.okchips{display:flex;flex-wrap:wrap;gap:3px;}
+.oktag{padding:2px 5px;border-radius:3px;background:rgba(0,217,126,.1);border:1px solid rgba(0,217,126,.22);color:var(--dr);font-size:10px;}
+.memo2{margin-top:6px;padding:6px 8px;background:var(--bg3);border-radius:4px;font-size:11px;color:var(--dim);line-height:1.6;white-space:pre-wrap;}
+.empty{text-align:center;padding:48px 16px;color:var(--dim);}
+
+.apanel{background:rgba(124,106,255,.05);border:1px solid rgba(124,106,255,.2);border-radius:8px;padding:12px;margin-bottom:12px;}
+.atitle{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--admin);letter-spacing:3px;margin-bottom:8px;}
+.arow{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg3);border-radius:6px;margin-bottom:5px;flex-wrap:wrap;}
+.aname{flex:1;font-size:12px;font-weight:700;min-width:100px;}
+.ameta{font-size:11px;color:var(--dim);}
+.appbtn{padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer;border:1px solid var(--plus);color:var(--plus);background:transparent;}
+.appbtn:hover{background:var(--plus);color:var(--bg);}
+.uabtn{padding:3px 8px;border-radius:4px;font-size:11px;cursor:pointer;border:1px solid var(--dim);color:var(--dim);background:transparent;}
+
+.fcanvas{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:auto;min-height:280px;padding:14px;}
+.fempty{display:flex;align-items:center;justify-content:center;min-height:220px;color:var(--dim);font-size:13px;text-align:center;}
+
+.cbox{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px;max-width:560px;margin:0 auto;}
+.ctitle2{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:3px;margin-bottom:4px;}
+.csub{font-size:11px;color:var(--dim);margin-bottom:16px;line-height:1.8;}
+.twlink{color:var(--gold);text-decoration:none;font-weight:700;}
+.twlink:hover{text-decoration:underline;}
+.flbl{font-size:11px;color:var(--dim);margin-bottom:4px;display:block;}
+.frow{margin-bottom:10px;}
+.sbtn{width:100%;padding:10px;background:var(--red);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;border:none;border-radius:6px;cursor:pointer;}
+.sbtn:hover{background:#ff1a4a;}
+.sbtn:disabled{background:var(--dim);cursor:not-allowed;}
+
+.overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.8);align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:12px 12px 0 0;width:100%;max-width:580px;max-height:85vh;overflow-y:auto;padding:14px;}
+@media(min-width:600px){.overlay{align-items:center;}.modal{border-radius:12px;max-height:80vh;}}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.mtitle{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;}
+.mclose{font-size:22px;cursor:pointer;color:var(--dim);}.mclose:hover{color:var(--red);}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
+@media(min-width:380px){.dgrid{grid-template-columns:repeat(4,1fr);}}
+.dc{background:var(--bg3);border-radius:5px;padding:6px;text-align:center;}
+.dl{font-size:9px;color:var(--dim);margin-bottom:2px;}.dv{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;}
+.dnote{background:var(--bg3);border-radius:5px;padding:8px;font-size:11px;color:var(--dim);line-height:1.7;}
+
+/* セットアップ画面 */
+.setup{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;}
+.setup-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:24px;width:100%;max-width:480px;}
+.setup-logo{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:5px;margin-bottom:4px;}
+.setup-logo span{color:var(--red);}
+.setup-sub{font-size:11px;color:var(--dim);margin-bottom:20px;line-height:1.7;}
+.setup-step{background:var(--bg3);border-radius:8px;padding:12px;margin-bottom:10px;}
+.step-num{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:2px;color:var(--red);margin-bottom:4px;}
+.step-title{font-weight:700;font-size:13px;margin-bottom:6px;}
+.step-desc{font-size:11px;color:var(--dim);line-height:1.7;margin-bottom:8px;}
+.step-link{display:inline-block;padding:5px 12px;background:var(--red);color:#fff;border-radius:4px;font-size:11px;text-decoration:none;font-weight:700;}
+.step-link:hover{background:#ff1a4a;}
+.code-block{background:#000;border:1px solid var(--border);border-radius:6px;padding:10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6aff9a;white-space:pre;overflow-x:auto;margin:6px 0;}
+.setup-inp{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;width:100%;margin-top:4px;}
+.setup-inp:focus{border-color:var(--gold);}
+.setup-inp::placeholder{color:var(--dim);}
+.setup-btn{width:100%;margin-top:16px;padding:12px;background:var(--red);color:#fff;font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:3px;border:none;border-radius:8px;cursor:pointer;}
+.setup-btn:hover{background:#ff1a4a;}
+.setup-err{color:var(--minus);font-size:11px;margin-top:8px;min-height:14px;}
+.skip-link{display:block;text-align:center;margin-top:10px;font-size:11px;color:var(--dim);cursor:pointer;text-decoration:underline;}
+
+.toast{position:fixed;bottom:calc(env(safe-area-inset-bottom)+16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 18px;font-size:12px;z-index:999;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:var(--plus);color:var(--plus);}
+.toast.err{border-color:var(--minus);color:var(--minus);}
+.spin{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:sp .7s linear infinite;margin:36px auto;}
+@keyframes sp{to{transform:rotate(360deg);}}
+::-webkit-scrollbar{width:4px;height:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- ══ セットアップ画面 ══ -->
+<div class="setup" id="setupScreen">
+  <div class="setup-box">
+    <div class="setup-logo">RYU <span>//</span> COMBO NOTE</div>
+    <div class="setup-sub">初回セットアップ — Supabaseに接続します<br>（無料・5分で完了）</div>
+
+    <div class="setup-step">
+      <div class="step-num">STEP 1</div>
+      <div class="step-title">Supabaseでプロジェクトを作成</div>
+      <div class="step-desc">
+        下のリンクを開いて「Start your project」→ GitHubかGoogleでサインアップ →「New project」を押す。<br>
+        プロジェクト名は何でもOK（例: ryu-combo）。パスワードも設定してください。
+      </div>
+      <a class="step-link" href="https://supabase.com" target="_blank">supabase.com を開く →</a>
+    </div>
+
+    <div class="setup-step">
+      <div class="step-num">STEP 2</div>
+      <div class="step-title">SQLエディタでテーブルを作成</div>
+      <div class="step-desc">
+        プロジェクトが作成されたら、左サイドバーの「SQL Editor」を開き、<br>下のSQLをコピーして貼り付け、「Run」ボタンを押す。
+      </div>
+      <div class="code-block" id="sqlCode">-- コンボテーブル
+CREATE TABLE combos (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  title text NOT NULL DEFAULT '',
+  situation text DEFAULT '画面中央',
+  dmg integer DEFAULT 0,
+  hits integer DEFAULT 0,
+  seq text DEFAULT '',
+  oki_actions text DEFAULT '[]',
+  oki_moves text DEFAULT '',
+  memo text DEFAULT '',
+  author text DEFAULT '',
+  approved boolean DEFAULT false,
+  created_at timestamptz DEFAULT now()
+);
+
+-- お問い合わせテーブル
+CREATE TABLE contacts (
+  id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+  subject text DEFAULT '',
+  body text NOT NULL,
+  name text DEFAULT '',
+  twitter text DEFAULT '',
+  category text DEFAULT '質問',
+  status text DEFAULT '未対応',
+  created_at timestamptz DEFAULT now()
+);
+
+-- 誰でも読み書きできるように（Row Level Security設定）
+ALTER TABLE combos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE contacts ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "anyone can read approved combos"
+  ON combos FOR SELECT USING (approved = true);
+
+CREATE POLICY "anyone can insert combos"
+  ON combos FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "anyone can insert contacts"
+  ON contacts FOR INSERT WITH CHECK (true);</div>
+      <button onclick="copySQL()" style="margin-top:6px;padding:4px 10px;background:var(--bg);border:1px solid var(--border);color:var(--dim);border-radius:4px;cursor:pointer;font-size:11px;">📋 SQLをコピー</button>
+    </div>
+
+    <div class="setup-step">
+      <div class="step-num">STEP 3</div>
+      <div class="step-title">Project URL と anon key を貼り付ける</div>
+      <div class="step-desc">
+        左サイドバーの「Settings」→「API」を開き、<br>
+        「Project URL」と「Project API keys」の <strong>anon public</strong> をコピーして貼り付けてください。
+      </div>
+      <label class="flbl">Project URL</label>
+      <input class="setup-inp" id="cfgUrl" placeholder="https://xxxxxxxxxxxx.supabase.co">
+      <label class="flbl" style="margin-top:8px">anon public key</label>
+      <input class="setup-inp" id="cfgKey" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+      <label class="flbl" style="margin-top:8px">管理者パスワード（任意・自分で決める）</label>
+      <input class="setup-inp" id="cfgPass" type="password" placeholder="例: ryu623">
+    </div>
+
+    <button class="setup-btn" onclick="doSetup()">接続して始める</button>
+    <div class="setup-err" id="setupErr"></div>
+    <span class="skip-link" onclick="skipSetup()">設定済みの場合はスキップ</span>
+  </div>
+</div>
+
+<!-- ══ メインUI ══ -->
+<header>
+  <div class="logo">RYU <span>//</span> COMBO NOTE</div>
+  <div class="hright">
+    <div class="sdot" id="sdot"></div>
+    <button class="abtn" id="adminBtn" onclick="toggleAdmin()">ADMIN</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active"  onclick="ST('frames')"><span class="ti">📋</span><span>技データ</span></div>
+  <div class="tab"         onclick="ST('editor')"><span class="ti">✏️</span><span>作成</span></div>
+  <div class="tab"         onclick="ST('list')"  ><span class="ti">🗂️</span><span>一覧</span></div>
+  <div class="tab"         onclick="ST('flow')"  ><span class="ti">🔀</span><span>フロー</span></div>
+  <div class="tab"         onclick="ST('contact')"><span class="ti">✉️</span><span>連絡</span></div>
+</div>
+
+<div id="page-frames" class="page active">
+  <div class="row"><input class="inp" id="fsearch" placeholder="技名・コマンドで検索…" oninput="renderTable()"></div>
+  <div class="row" id="attrBtns"></div>
+  <div class="twrap">
+    <table><thead><tr>
+      <th>技名</th><th>コマンド</th><th>属性</th><th>発生</th><th>持続</th><th>硬直</th><th>全体</th>
+      <th>Hit</th><th>Grd</th><th>DMG</th><th>C</th><th>+</th>
+    </tr></thead><tbody id="tbody"></tbody></table>
+  </div>
+</div>
+
+<div id="page-editor" class="page">
+  <div style="margin-bottom:10px">
+    <div class="sec">COMBO NAME <span style="font-size:10px">(未入力→自動番号)</span></div>
+    <input class="inp" id="edTitle" placeholder="例：立ち強P始動 端コンボ（任意）">
+  </div>
+  <div style="margin-bottom:10px">
+    <div class="sec">SITUATION</div>
+    <div class="row" id="sitBtns"></div>
+  </div>
+  <div class="egrid">
+    <div>
+      <div class="sec">SEQUENCE</div>
+      <div class="sbox" id="seqBox"></div>
+      <div style="margin-top:10px">
+        <div class="sec">MOVE PALETTE</div>
+        <div class="pal" id="palette"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div>
+        <div class="sec">STATS</div>
+        <div class="stats">
+          <div class="stat"><div class="slb">DAMAGE</div><div class="svl" id="sDmg">0</div></div>
+          <div class="stat"><div class="slb">HITS</div><div class="svl" id="sHit">0</div></div>
+          <div class="stat"><div class="slb">MOVES</div><div class="svl" id="sMov">0</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec" style="color:var(--dr)">OKIZEME</div>
+        <div class="row" id="okiBtns"></div>
+        <div style="font-size:10px;color:var(--dim);margin-bottom:4px">技を追加（複数可）</div>
+        <div class="row" id="okiPicker"></div>
+        <div id="okiSel" style="display:flex;flex-wrap:wrap;gap:3px;min-height:18px;"></div>
+      </div>
+      <div><div class="sec">MEMO</div><textarea class="inp" id="edMemo" placeholder="始動条件・コツなど…"></textarea></div>
+      <div><div class="sec">投稿者名（任意）</div><input class="inp" id="edAuthor" placeholder="ニックネームなど"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn bs" onclick="saveCombo()">💾 投稿</button>
+        <button class="btn bc" onclick="clearSeq()">CLR</button>
+        <button class="btn bn" onclick="newCombo()">NEW</button>
+      </div>
+      <input type="hidden" id="edId">
+    </div>
+  </div>
+</div>
+
+<div id="page-list" class="page">
+  <div id="adminPanel" style="display:none" class="apanel">
+    <div class="atitle">⚡ ADMIN — 未承認コンボ</div>
+    <div id="adminList"></div>
+  </div>
+  <div class="row"><input class="inp" id="lsearch" placeholder="コンボ名・技名で検索…" oninput="renderList()"></div>
+  <div class="row" id="lSitBtns"></div>
+  <div class="clist" id="comboList"><div class="spin"></div></div>
+</div>
+
+<div id="page-flow" class="page">
+  <div style="margin-bottom:10px">
+    <div class="sec">SITUATION FILTER</div>
+    <div class="row" id="flBtns"></div>
+  </div>
+  <div class="fcanvas" id="flowCanvas"><div class="fempty">コンボを投稿・承認するとここに派生ツリーが表示されます</div></div>
+</div>
+
+<div id="page-contact" class="page">
+  <div class="cbox">
+    <div class="ctitle2">✉ CONTACT</div>
+    <div class="csub">
+      バグ報告・コンボ提案・質問などはこちらから。<br>
+      急ぎの場合は Twitter/X 
+      <a class="twlink" href="https://twitter.com/au6_twitch" target="_blank">@au6_twitch</a> へ。
+    </div>
+    <div class="frow"><label class="flbl">カテゴリ</label><div class="row" id="catBtns"></div></div>
+    <div class="frow"><label class="flbl">件名</label><input class="inp" id="cSubject" placeholder="件名を入力"></div>
+    <div class="frow"><label class="flbl">内容</label><textarea class="inp" id="cBody" style="min-height:100px" placeholder="詳細を入力…"></textarea></div>
+    <div class="frow" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><label class="flbl">名前（任意）</label><input class="inp" id="cName" placeholder="ニックネームなど"></div>
+      <div><label class="flbl">Twitter（任意）</label><input class="inp" id="cTwitter" placeholder="@username"></div>
+    </div>
+    <button class="sbtn" id="sendBtn" onclick="sendContact()">送信する</button>
+    <div id="cMsg" style="text-align:center;margin-top:8px;font-size:12px;min-height:14px;"></div>
+    <div style="margin-top:14px;padding:10px;background:var(--bg3);border-radius:6px;font-size:11px;color:var(--dim);text-align:center;line-height:1.8">
+      管理者への直接連絡 →
+      <a class="twlink" href="https://twitter.com/au6_twitch" target="_blank">Twitter @au6_twitch</a>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="modal" onclick="if(event.target.id==='modal')closeMod()">
+  <div class="modal">
+    <div class="mhead"><div class="mtitle" id="modTitle">–</div><div class="mclose" onclick="closeMod()">✕</div></div>
+    <div id="modBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  CONFIG（localStorage から読み込み）
+// ═══════════════════════════════════════════
+// ── Supabase接続情報（設定済み）──
+const SB_URL = 'https://otcwkagiuywwtduxrvro.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im90Y3drYWdpdXl3d3RkdXhydnJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0NzMwMjksImV4cCI6MjA5MTA0OTAyOX0.Gx2F7tX0U7FgeuI58KdBKNoOL9optGdmigzDO49LEjk';
+let ADMIN_PASS = localStorage.getItem('ryu_admin_pass') || 'ryu623';
+const CFG = { url: SB_URL, key: SB_KEY };
+
+// ═══════════════════════════════════════════
+//  SETUP
+// ═══════════════════════════════════════════
+function copySQL(){
+  const sql = document.getElementById('sqlCode').textContent;
+  navigator.clipboard.writeText(sql).then(()=>toast('SQLをコピーしました','ok')).catch(()=>{
+    // フォールバック
+    const ta=document.createElement('textarea');
+    ta.value=sql; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    toast('SQLをコピーしました','ok');
+  });
+}
+
+async function doSetup(){
+  const url = document.getElementById('cfgUrl').value.trim().replace(/\/$/,'');
+  const key = document.getElementById('cfgKey').value.trim();
+  const pass = document.getElementById('cfgPass').value.trim();
+  const err = document.getElementById('setupErr');
+  if(!url||!key){ err.textContent='URLとキーを入力してください'; return; }
+  err.textContent='接続テスト中…';
+  try{
+    const res = await fetch(`${url}/rest/v1/combos?select=id&limit=1`,{
+      headers:{'apikey':key,'Authorization':`Bearer ${key}`}
+    });
+    if(!res.ok) throw new Error(`HTTP ${res.status} — テーブルが見つかりません。SQLを実行しましたか？`);
+    const cfg = {url, key, pass:pass||'ryu623'};
+    localStorage.setItem('ryu_cfg', JSON.stringify(cfg));
+    CFG=cfg; SB_URL=url; SB_KEY=key; ADMIN_PASS=pass||'ryu623';
+    err.textContent='';
+    document.getElementById('setupScreen').style.display='none';
+    toast('✓ 接続成功！','ok');
+    setSdot('ok');
+    await loadCombos();
+    renderList(); renderFlow();
+  }catch(e){ err.textContent='❌ '+e.message; }
+}
+
+function skipSetup(){
+  if(SB_URL&&SB_KEY){ document.getElementById('setupScreen').style.display='none'; init(); }
+  else { document.getElementById('setupErr').textContent='URLとKeyが未設定です'; }
+}
+
+// ═══════════════════════════════════════════
+//  SUPABASE API
+// ═══════════════════════════════════════════
+function sbHeaders(extra={}){
+  return {'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Content-Type':'application/json','Prefer':'return=representation',...extra};
+}
+function setSdot(s){ const d=document.getElementById('sdot'); d.className='sdot'+(s?' '+s:''); }
+
+async function sbGet(table, params=''){
+  setSdot('spin');
+  const res = await fetch(`${SB_URL}/rest/v1/${table}?${params}`,{headers:sbHeaders()});
+  setSdot(res.ok?'ok':'err');
+  if(!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+async function sbPost(table, body){
+  setSdot('spin');
+  const res = await fetch(`${SB_URL}/rest/v1/${table}`,{method:'POST',headers:sbHeaders(),body:JSON.stringify(body)});
+  setSdot(res.ok?'ok':'err');
+  if(!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+async function sbPatch(table, id, body){
+  setSdot('spin');
+  const res = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`,{method:'PATCH',headers:sbHeaders({'Prefer':'return=representation'}),body:JSON.stringify(body)});
+  setSdot(res.ok?'ok':'err');
+  if(!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+async function sbDelete(table, id){
+  setSdot('spin');
+  const res = await fetch(`${SB_URL}/rest/v1/${table}?id=eq.${id}`,{method:'DELETE',headers:sbHeaders()});
+  setSdot(res.ok?'ok':'err');
+  if(!res.ok) throw new Error(await res.text());
+}
+
+// ═══════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════
+const MOVES = [
+  {名前:"立ち弱P",コマンド:"LP",属性:"通常",発生:"4",持続:"3",硬直:"7",全体:"13",H:"+4",G:"-1",DMG:"300",hits:"",C:"C",備考:"連打キャンセル対応"},
+  {名前:"立ち弱K",コマンド:"LK",属性:"通常",発生:"5",持続:"3",硬直:"11",全体:"18",H:"+2",G:"-4",DMG:"300",hits:"",C:"C",備考:""},
+  {名前:"立ち中P",コマンド:"MP",属性:"通常",発生:"6",持続:"4",硬直:"11",全体:"20",H:"+7",G:"-1",DMG:"600",hits:"",C:"C",備考:"空振り時硬直2F増"},
+  {名前:"立ち中K",コマンド:"MK",属性:"通常",発生:"9",持続:"3",硬直:"18",全体:"29",H:"+4",G:"-4",DMG:"700",hits:"",C:"",備考:""},
+  {名前:"立ち強P",コマンド:"HP",属性:"通常",発生:"10",持続:"5",硬直:"18",全体:"32",H:"+4",G:"-2",DMG:"800",hits:"",C:"C",備考:"強制立ち効果"},
+  {名前:"立ち強K",コマンド:"HK",属性:"通常",発生:"12",持続:"4",硬直:"20",全体:"35",H:"+9",G:"+1",DMG:"900",hits:"",C:"",備考:"空中ヒット時吹き飛びダウン"},
+  {名前:"しゃがみ弱P",コマンド:"2LP",属性:"通常",発生:"4",持続:"2",硬直:"9",全体:"14",H:"+4",G:"-1",DMG:"300",hits:"",C:"C",備考:"連打キャンセル対応"},
+  {名前:"しゃがみ弱K",コマンド:"2LK",属性:"通常",発生:"5",持続:"2",硬直:"10",全体:"16",H:"+3",G:"-1",DMG:"200",hits:"",C:"",備考:"連打キャンセル対応"},
+  {名前:"しゃがみ中P",コマンド:"2MP",属性:"通常",発生:"6",持続:"4",硬直:"13",全体:"22",H:"+5",G:"0",DMG:"600",hits:"",C:"C",備考:"空振り時硬直2F増"},
+  {名前:"しゃがみ中K",コマンド:"2MK",属性:"通常",発生:"8",持続:"3",硬直:"19",全体:"29",H:"+1",G:"-6",DMG:"500",hits:"",C:"C",備考:""},
+  {名前:"しゃがみ強P",コマンド:"2HP",属性:"通常",発生:"9",持続:"6",硬直:"22",全体:"36",H:"+1",G:"-7",DMG:"800",hits:"",C:"C",備考:"強制立ち効果"},
+  {名前:"しゃがみ強K",コマンド:"2HK",属性:"通常",発生:"9",持続:"3",硬直:"23",全体:"34",H:"D",G:"-12",DMG:"900",hits:"",C:"",備考:"大足"},
+  {名前:"j.弱K",コマンド:"j.LK",属性:"ジャンプ",発生:"6",持続:"10",硬直:"着地後3",全体:"18",H:"",G:"",DMG:"300",hits:"",C:"",備考:"めくり性能"},
+  {名前:"j.中P",コマンド:"j.MP",属性:"ジャンプ",発生:"8",持続:"5",硬直:"着地後3",全体:"15",H:"",G:"",DMG:"700",hits:"",C:"C",備考:"空中ヒット吹き飛び"},
+  {名前:"j.中K",コマンド:"j.MK",属性:"ジャンプ",発生:"7",持続:"6",硬直:"着地後3",全体:"15",H:"",G:"",DMG:"500",hits:"",C:"",備考:"めくり性能"},
+  {名前:"j.強P",コマンド:"j.HP",属性:"ジャンプ",発生:"9",持続:"6",硬直:"着地後3",全体:"17",H:"",G:"",DMG:"800",hits:"",C:"",備考:""},
+  {名前:"j.強K",コマンド:"j.HK",属性:"ジャンプ",発生:"10",持続:"8",硬直:"着地後3",全体:"20",H:"",G:"",DMG:"800",hits:"",C:"",備考:""},
+  {名前:"鎖骨割り",コマンド:"6MP",属性:"特殊",発生:"20",持続:"4",硬直:"19",全体:"42",H:"+3",G:"-3",DMG:"600",hits:"",C:"",備考:"初段空振り時のみ中段"},
+  {名前:"鳩尾砕き",コマンド:"6HP",属性:"特殊",発生:"20",持続:"5",硬直:"16",全体:"40",H:"+6",G:"+3",DMG:"800",hits:"",C:"",備考:""},
+  {名前:"上げ突き",コマンド:"4HP",属性:"特殊",発生:"7",持続:"4",硬直:"26",全体:"36",H:"+1",G:"-13",DMG:"800",hits:"",C:"C",備考:"強制立ち効果"},
+  {名前:"かかと落とし",コマンド:"4HK",属性:"特殊",発生:"10",持続:"14",硬直:"21",全体:"44",H:"0",G:"-4",DMG:"800",hits:"2",C:"C",備考:"2段目床バウンド"},
+  {名前:"旋風脚",コマンド:"6HK",属性:"特殊",発生:"16",持続:"4",硬直:"20",全体:"39",H:"+2",G:"-4",DMG:"800",hits:"",C:"※",備考:"空中竜巻でキャンセル可"},
+  {名前:"弱 波動拳",コマンド:"236LP",属性:"必殺技",発生:"16",持続:"",硬直:"全体47",全体:"47",H:"+2",G:"-5",DMG:"700",hits:"",C:"SA3",備考:""},
+  {名前:"中 波動拳",コマンド:"236MP",属性:"必殺技",発生:"14",持続:"",硬直:"全体47",全体:"47",H:"0",G:"-7",DMG:"700",hits:"",C:"SA3",備考:""},
+  {名前:"強 波動拳",コマンド:"236HP",属性:"必殺技",発生:"12",持続:"",硬直:"全体47",全体:"47",H:"-2",G:"-9",DMG:"700",hits:"",C:"SA3",備考:""},
+  {名前:"弱 昇龍拳",コマンド:"623LP",属性:"必殺技",発生:"5",持続:"10",硬直:"21+着地後12",全体:"47",H:"D",G:"-23",DMG:"800",hits:"",C:"SA3",備考:"1-14F打撃無敵"},
+  {名前:"中 昇龍拳",コマンド:"623MP",属性:"必殺技",発生:"6",持続:"10",硬直:"30+着地後12",全体:"57",H:"D",G:"-32",DMG:"800",hits:"",C:"SA3",備考:"1-9F打撃無敵"},
+  {名前:"強 昇龍拳",コマンド:"623HP",属性:"必殺技",発生:"7",持続:"10",硬直:"34+着地後12",全体:"62",H:"D",G:"-36",DMG:"800",hits:"",C:"SA3",備考:"1-8F打撃無敵"},
+  {名前:"OD 昇龍拳",コマンド:"623PP",属性:"必殺技",発生:"6",持続:"10",硬直:"37+着地後15",全体:"67",H:"D",G:"-40",DMG:"1600",hits:"2",C:"",備考:"完全無敵1-8F"},
+  {名前:"弱 竜巻旋風脚",コマンド:"214LK",属性:"必殺技",発生:"12",持続:"3",硬直:"14+着地後18",全体:"46",H:"D",G:"-15",DMG:"900",hits:"",C:"",備考:""},
+  {名前:"中 竜巻旋風脚",コマンド:"214MK",属性:"必殺技",発生:"14",持続:"17",硬直:"11+着地後20",全体:"61",H:"D",G:"-13",DMG:"1000",hits:"2",C:"",備考:""},
+  {名前:"強 竜巻旋風脚",コマンド:"214HK",属性:"必殺技",発生:"16",持続:"32",硬直:"14+着地後17",全体:"78",H:"D",G:"-13",DMG:"1200",hits:"3",C:"",備考:""},
+  {名前:"OD 竜巻旋風脚",コマンド:"214KK",属性:"必殺技",発生:"13",持続:"25",硬直:"10+着地後13",全体:"60",H:"D",G:"-14",DMG:"1000",hits:"5",C:"",備考:""},
+  {名前:"弱 波掌撃",コマンド:"214LP",属性:"必殺技",発生:"12",持続:"6",硬直:"18",全体:"35",H:"+2",G:"-3",DMG:"700",hits:"",C:"SA3",備考:"飛び道具相殺"},
+  {名前:"中 波掌撃",コマンド:"214MP",属性:"必殺技",発生:"19",持続:"6",硬直:"17",全体:"41",H:"+2",G:"-6",DMG:"800",hits:"",C:"SA3",備考:""},
+  {名前:"強 波掌撃",コマンド:"214HP",属性:"必殺技",発生:"30",持続:"5",硬直:"19",全体:"53",H:"D",G:"+2",DMG:"800",hits:"",C:"SA3",備考:""},
+  {名前:"OD 波掌撃",コマンド:"214PP",属性:"必殺技",発生:"18",持続:"5",硬直:"20",全体:"42",H:"+3",G:"+3",DMG:"1100",hits:"",C:"SA2",備考:""},
+  {名前:"弱 上段足刀蹴り",コマンド:"236LK",属性:"必殺技",発生:"14",持続:"6",硬直:"22",全体:"41",H:"D",G:"-11",DMG:"1100",hits:"",C:"SA3",備考:""},
+  {名前:"中 上段足刀蹴り",コマンド:"236MK",属性:"必殺技",発生:"18",持続:"9",硬直:"19",全体:"45",H:"D",G:"-8",DMG:"1200",hits:"",C:"SA3",備考:""},
+  {名前:"強 上段足刀蹴り",コマンド:"236HK",属性:"必殺技",発生:"27",持続:"9",硬直:"15",全体:"50",H:"D",G:"-3",DMG:"1300",hits:"",C:"SA3",備考:""},
+  {名前:"OD 上段足刀蹴り",コマンド:"236KK",属性:"必殺技",発生:"17",持続:"5",硬直:"33",全体:"54",H:"D",G:"-18",DMG:"800",hits:"",C:"SA2",備考:""},
+  {名前:"SA1 真空波動拳",コマンド:"236236P",属性:"スーパーアーツ",発生:"7",持続:"",硬直:"全体86",全体:"86",H:"D",G:"-24",DMG:"2000",hits:"",C:"",備考:"完全無敵1-8F 最低保障30%"},
+  {名前:"SA2 真波掌撃",コマンド:"214214P",属性:"スーパーアーツ",発生:"12",持続:"6",硬直:"39",全体:"56",H:"D",G:"-20",DMG:"2800",hits:"",C:"",備考:"完全無敵1-13F 最低保障40%"},
+  {名前:"SA3 真・昇龍拳",コマンド:"236236K",属性:"スーパーアーツ",発生:"5",持続:"12",硬直:"71",全体:"87",H:"D",G:"-52",DMG:"4000",hits:"6",C:"",備考:"完全無敵1-16F 最低保障50%"},
+  {名前:"背負い投げ",コマンド:"6LPLK",属性:"投げ",発生:"5",持続:"3",硬直:"23",全体:"30",H:"D",G:"",DMG:"1200",hits:"",C:"",備考:""},
+  {名前:"巴投げ",コマンド:"4LPLK",属性:"投げ",発生:"5",持続:"3",硬直:"23",全体:"30",H:"D",G:"",DMG:"1200",hits:"",C:"",備考:""},
+  {名前:"ドライブインパクト",コマンド:"HP+HK",属性:"ドライブシステム",発生:"26",持続:"2",硬直:"35",全体:"62",H:"",G:"-3",DMG:"800",hits:"",C:"",備考:"アーマー1-27F(2回)"},
+  {名前:"ドライブリバーサル",コマンド:"6HP+HK",属性:"ドライブシステム",発生:"20",持続:"3",硬直:"26",全体:"48",H:"D",G:"-8",DMG:"500",hits:"",C:"",備考:"完全無敵1-22F"},
+  {名前:"DR（ドライブラッシュ）",コマンド:"66 / パリィ→66",属性:"DR",発生:"",持続:"",硬直:"全体45",全体:"45",H:"",G:"",DMG:"0",hits:"",C:"",備考:"後続攻撃に+4F優位"},
+  {名前:"cDR（キャンセルDR）",コマンド:"攻撃中→66",属性:"DR",発生:"",持続:"",硬直:"全体46",全体:"46",H:"",G:"",DMG:"0",hits:"",C:"",備考:"後続攻撃に+4F優位 Dゲージ1本消費"},
+];
+const ATTR_ORDER=['通常','ジャンプ','特殊','必殺技','スーパーアーツ','投げ','ドライブシステム','DR'];
+const SITS=['画面中央','画面端','スタン時','壁張り付き','その他'];
+const OKI_ACTS=['前ステ','前歩き','DR','バクステ','待ち'];
+const CATS=['質問','バグ報告','コンボ提案','その他'];
+const ACOL={通常:'#6ab0ff',特殊:'#6aff9a',必殺技:'#ff8c6a',スーパーアーツ:'#c9a84c',投げ:'#e0ff6a',ジャンプ:'#c06aff',ドライブシステム:'#6ae8e8',DR:'#00d97e'};
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let DB=[], seq=[], curSit='画面中央', okiActs=new Set(), okiMoves=[];
+let attrF='ALL', listSit='ALL', flowSit='ALL', curCat='質問';
+let isAdmin=false;
+
+// DB → コンボオブジェクト変換
+function rowToCombo(r){
+  const seqArr = r.seq ? r.seq.split(',').map(Number).filter(n=>!isNaN(n)) : [];
+  const okiMovArr = r.oki_moves ? r.oki_moves.split(',').map(Number).filter(n=>!isNaN(n)) : [];
+  let okiActArr = [];
+  try{ okiActArr = JSON.parse(r.oki_actions||'[]'); }catch(e){}
+  return { id:r.id, title:r.title||'', situation:r.situation||'画面中央', dmg:r.dmg||0, hits:r.hits||0,
+    seq:seqArr, okiActions:okiActArr, okiMoves:okiMovArr, memo:r.memo||'',
+    author:r.author||'', approved:r.approved, created:(r.created_at||'').slice(0,10) };
+}
+
+async function loadCombos(){
+  try{
+    // 管理者は全件、一般は承認済みのみ
+    const param = isAdmin ? 'select=*&order=created_at.desc' : 'select=*&approved=eq.true&order=created_at.desc';
+    const rows = await sbGet('combos', param);
+    DB = rows.map(rowToCombo);
+  }catch(e){ console.warn('load failed',e); }
+}
+
+// ═══════════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════════
+function ST(t){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  ['frames','editor','list','flow','contact'].forEach((id,i)=>{ if(id===t) document.querySelectorAll('.tab')[i].classList.add('active'); });
+  if(t==='list'){ loadCombos().then(renderList); }
+  if(t==='flow'){ loadCombos().then(renderFlow); }
+  if(t==='editor') renderPalette();
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════
+function toggleAdmin(){
+  if(isAdmin){ isAdmin=false; document.getElementById('adminBtn').classList.remove('on'); document.getElementById('adminPanel').style.display='none'; return; }
+  const pw=prompt('管理者パスワードを入力:');
+  if(pw===ADMIN_PASS){ isAdmin=true; document.getElementById('adminBtn').classList.add('on'); loadCombos().then(()=>{ renderAdminPanel(); document.getElementById('adminPanel').style.display='block'; ST('list'); }); }
+  else toast('パスワードが違います','err');
+}
+
+function renderAdminPanel(){
+  const pending=DB.filter(c=>!c.approved);
+  const el=document.getElementById('adminList');
+  if(!pending.length){ el.innerHTML='<div style="color:var(--dim);font-size:12px">未承認コンボはありません ✓</div>'; return; }
+  el.innerHTML=pending.map(c=>`
+    <div class="arow">
+      <div class="aname">${c.title}</div>
+      <div class="ameta">${c.situation} / ${c.dmg.toLocaleString()}dmg${c.author?' / '+c.author:''}</div>
+      <button class="appbtn" onclick="doApprove('${c.id}',true)">✓ 承認</button>
+      <button class="xb del" onclick="doDelete('${c.id}')">🗑️</button>
+    </div>`).join('');
+}
+
+async function doApprove(id,flag){
+  try{
+    await sbPatch('combos',id,{approved:flag});
+    const c=DB.find(x=>x.id===id); if(c) c.approved=flag;
+    renderAdminPanel(); renderList();
+    toast(flag?'✓ 承認しました':'承認取消','ok');
+  }catch(e){ toast('更新失敗: '+e.message,'err'); }
+}
+
+async function doDelete(id){
+  if(!confirm('削除しますか？')) return;
+  try{
+    await sbDelete('combos',id);
+    DB=DB.filter(c=>c.id!==id);
+    renderAdminPanel(); renderList(); renderFlow();
+    toast('削除しました','ok');
+  }catch(e){ toast('削除失敗: '+e.message,'err'); }
+}
+
+// ═══════════════════════════════════════════
+//  FRAME TABLE
+// ═══════════════════════════════════════════
+function ac(v){ if(!v)return 'adv neu'; if(v==='D')return 'adv kd'; const n=parseInt(v); return isNaN(n)?'adv neu':n>0?'adv pos':n<0?'adv neg':'adv neu'; }
+function at(v){ return !v?'–':v==='D'?'KD':v; }
+(()=>{ document.getElementById('attrBtns').innerHTML=['ALL',...ATTR_ORDER].map(a=>`<div class="cb ${a==='ALL'?'on':''}" onclick="setAF('${a}')">${a}</div>`).join(''); })();
+function setAF(a){ attrF=a; document.querySelectorAll('#attrBtns .cb').forEach(b=>b.classList.toggle('on',b.textContent===a)); renderTable(); }
+function renderTable(){
+  const q=document.getElementById('fsearch').value.toLowerCase();
+  document.getElementById('tbody').innerHTML=MOVES.filter(m=>(attrF==='ALL'||m.属性===attrF)&&(!q||m.名前.toLowerCase().includes(q)||m.コマンド.toLowerCase().includes(q))).map(m=>{
+    const i=MOVES.indexOf(m);
+    return `<tr onclick="showMod(${i})">
+      <td><div class="mn">${m.名前}</div></td><td><span class="mc2">${m.コマンド}</span></td>
+      <td><span class="ab ab-${m.属性}">${m.属性}</span></td>
+      <td>${m.発生||'–'}</td><td>${m.持続||'–'}</td><td style="font-size:11px">${m.硬直||'–'}</td><td>${m.全体||'–'}</td>
+      <td><span class="${ac(m.H)}">${at(m.H)}</span></td><td><span class="${ac(m.G)}">${at(m.G)}</span></td>
+      <td style="color:var(--gold);font-family:'JetBrains Mono',monospace">${m.DMG||'–'}</td>
+      <td style="font-size:10px;color:var(--dim)">${m.C||'–'}</td>
+      <td><span class="abtn2" onclick="event.stopPropagation();addFT(${i})">＋</span></td>
+    </tr>`;
+  }).join('');
+}
+function showMod(i){ const m=MOVES[i];
+  document.getElementById('modTitle').textContent=m.名前;
+  const fs=[['発生',m.発生||'–'],['持続',m.持続||'–'],['硬直',m.硬直||'–'],['全体',m.全体||'–'],['Hit',m.H||'–'],['Grd',m.G||'–'],['DMG',m.DMG||'–'],['Hits',m.hits||'1'],['Cancel',m.C||'–']];
+  document.getElementById('modBody').innerHTML=`
+    <div style="margin-bottom:8px"><span class="ab ab-${m.属性}">${m.属性}</span><span class="mc2" style="margin-left:8px">${m.コマンド}</span></div>
+    <div class="dgrid">${fs.map(([l,v])=>{ const c=l==='Hit'?ac(m.H):l==='Grd'?ac(m.G):''; return `<div class="dc"><div class="dl">${l}</div><div class="dv ${c}">${v}</div></div>`; }).join('')}</div>
+    ${m.備考?`<div class="dnote">${m.備考}</div>`:''}
+    <div style="margin-top:10px"><button class="btn bs" style="width:100%;font-size:13px" onclick="addFT(${i});closeMod()">＋ コンボに追加してエディタへ</button></div>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeMod(){ document.getElementById('modal').classList.remove('open'); }
+function addFT(i){ seq.push(i); updSeq(); ST('editor'); }
+
+// ═══════════════════════════════════════════
+//  EDITOR
+// ═══════════════════════════════════════════
+(()=>{
+  document.getElementById('sitBtns').innerHTML=SITS.map(s=>`<div class="cb ${s==='画面中央'?'on':''}" onclick="setSit('${s}')">${s}</div>`).join('');
+  document.getElementById('okiBtns').innerHTML=OKI_ACTS.map(a=>`<div class="cb" onclick="togOki('${a}',this)">${a}</div>`).join('');
+  const pool=MOVES.map((m,i)=>({m,i})).filter(({m})=>['通常','特殊','必殺技','DR'].includes(m.属性));
+  document.getElementById('okiPicker').innerHTML=pool.map(({m,i})=>`<div class="cb" onclick="togOM(${i},this)">${m.名前}</div>`).join('');
+})();
+function setSit(s){ curSit=s; document.querySelectorAll('#sitBtns .cb').forEach(b=>b.classList.toggle('on',b.textContent===s)); }
+function togOki(a,el){ if(okiActs.has(a)){okiActs.delete(a);el.classList.remove('gold');}else{okiActs.add(a);el.classList.add('gold');} }
+function togOM(i,el){ const p=okiMoves.indexOf(i); if(p>=0){okiMoves.splice(p,1);el.classList.remove('gold');}else{okiMoves.push(i);el.classList.add('gold');} updOS(); }
+function updOS(){ document.getElementById('okiSel').innerHTML=okiMoves.map(i=>`<span class="oktag">${MOVES[i].名前}</span>`).join(''); }
+function renderPalette(){
+  const el=document.getElementById('palette'); const g={}; ATTR_ORDER.forEach(a=>g[a]=[]);
+  MOVES.forEach((m,i)=>{ if(g[m.属性]) g[m.属性].push({m,i}); });
+  el.innerHTML=ATTR_ORDER.map(a=>{ const items=g[a]; if(!items.length)return '';
+    return `<div><div class="sec" style="font-size:11px;margin-bottom:5px">${a}</div>
+      <div class="pchips">${items.map(({m,i})=>`<div class="pc p-${m.属性}" onclick="addToSeq(${i})"><div class="pn">${m.名前}</div><div class="pcmd2">${m.コマンド}</div></div>`).join('')}</div></div>`;
+  }).join('');
+}
+function addToSeq(i){ seq.push(i); updSeq(); }
+function removeSeq(p){ seq.splice(p,1); updSeq(); }
+function updSeq(){
+  const el=document.getElementById('seqBox');
+  if(!seq.length) el.innerHTML='<span style="color:var(--dim);font-size:12px">技パレットから技をタップして追加</span>';
+  else el.innerHTML=seq.map((i,p)=>`${p>0?'<span class="sarr">▶</span>':''}
+    <div class="sch"><div><div class="sn2">${MOVES[i].名前}</div><div class="scmd">${MOVES[i].コマンド}</div></div>
+    <span class="sdel" onclick="removeSeq(${p})">✕</span></div>`).join('');
+  const dmg=seq.reduce((s,i)=>s+(parseInt(MOVES[i].DMG)||0),0);
+  const hits=seq.reduce((s,i)=>s+(parseInt(MOVES[i].hits)||1),0);
+  document.getElementById('sDmg').textContent=dmg.toLocaleString();
+  document.getElementById('sHit').textContent=hits;
+  document.getElementById('sMov').textContent=seq.length;
+}
+
+function autoName(){ let n=1; const used=new Set(DB.map(c=>c.title)); while(used.has('コンボ '+n))n++; return 'コンボ '+n; }
+
+async function saveCombo(){
+  if(!seq.length){ toast('技を追加してください','err'); return; }
+  const title=(document.getElementById('edTitle').value.trim())||autoName();
+  const memo=document.getElementById('edMemo').value.trim();
+  const author=document.getElementById('edAuthor').value.trim();
+  const dmg=seq.reduce((s,i)=>s+(parseInt(MOVES[i].DMG)||0),0);
+  const hits=seq.reduce((s,i)=>s+(parseInt(MOVES[i].hits)||1),0);
+  const row={ title, situation:curSit, dmg, hits,
+    seq:seq.join(','), oki_actions:JSON.stringify([...okiActs]),
+    oki_moves:okiMoves.join(','), memo, author, approved:false };
+  try{
+    const res=await sbPost('combos',row);
+    DB.unshift(rowToCombo(res[0]||{...row,id:'tmp_'+Date.now(),approved:false,created_at:new Date().toISOString()}));
+    toast('✓ 投稿しました！承認後に公開されます','ok');
+    renderList();
+  }catch(e){ toast('投稿失敗: '+e.message,'err'); }
+}
+function clearSeq(){ seq=[]; updSeq(); }
+function newCombo(){
+  seq=[]; okiActs=new Set(); okiMoves=[];
+  document.getElementById('edTitle').value='';
+  document.getElementById('edMemo').value='';
+  document.getElementById('edAuthor').value='';
+  document.getElementById('edId').value='';
+  setSit('画面中央'); updSeq(); updOS();
+  document.querySelectorAll('#okiBtns .cb,.cb.gold').forEach(b=>b.classList.remove('gold'));
+  document.querySelectorAll('#okiPicker .cb').forEach(b=>b.classList.remove('gold'));
+}
+
+// ═══════════════════════════════════════════
+//  LIST
+// ═══════════════════════════════════════════
+(()=>{ document.getElementById('lSitBtns').innerHTML=['ALL',...SITS].map(s=>`<div class="cb ${s==='ALL'?'on':''}" onclick="setLS('${s}')">${s}</div>`).join(''); })();
+function setLS(s){ listSit=s; document.querySelectorAll('#lSitBtns .cb').forEach(b=>b.classList.toggle('on',b.textContent===s)); renderList(); }
+function renderList(){
+  if(isAdmin) renderAdminPanel();
+  const q=(document.getElementById('lsearch').value||'').toLowerCase();
+  const el=document.getElementById('comboList');
+  const src=DB.filter(c=>(isAdmin||c.approved)&&(listSit==='ALL'||c.situation===listSit)&&
+    (!q||c.title.toLowerCase().includes(q)||(c.seq||[]).some(i=>MOVES[i]&&(MOVES[i].名前.toLowerCase().includes(q)||MOVES[i].コマンド.toLowerCase().includes(q)))));
+  if(!src.length){ el.innerHTML=`<div class="empty"><div style="font-size:36px">📋</div><div style="margin-top:8px">${q||listSit!=='ALL'?'該当なし':'まだコンボがありません'}</div></div>`; return; }
+  el.innerHTML=src.map(c=>`
+    <div class="card">
+      <div class="chead">
+        <div>
+          <div class="ctitle">${c.title}${!c.approved?'<span class="ptag" style="margin-left:6px">承認待ち</span>':''}</div>
+          <div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap">
+            <span class="stag">${c.situation||'–'}</span>
+            ${c.author?`<span style="font-size:10px;color:var(--dim)">by ${c.author}</span>`:''}
+          </div>
+        </div>
+        <div class="cdmg">${(c.dmg||0).toLocaleString()}</div>
+      </div>
+      <div class="cbody">
+        <div class="cseq">${(c.seq||[]).map((i,p)=>`${p>0?'<span class="carr">▶</span>':''}<span class="cmini">${MOVES[i]?MOVES[i].名前:'?'}</span>`).join('')}</div>
+        <div class="cmeta">
+          <span>${c.hits||'?'}Hit</span><span style="color:var(--border)">│</span>
+          <span>${(c.seq||[]).length}技</span>
+          ${c.created?`<span style="color:var(--border)">│</span><span>${c.created}</span>`:''}
+          <div class="cac">
+            ${isAdmin?`${!c.approved?`<button class="appbtn" onclick="doApprove('${c.id}',true)">✓ 承認</button>`:
+              `<button class="uabtn" onclick="doApprove('${c.id}',false)">取消</button>`}
+            <button class="xb del" onclick="doDelete('${c.id}')">🗑️</button>`:''}
+          </div>
+        </div>
+        ${(c.okiActions&&c.okiActions.length)||(c.okiMoves&&c.okiMoves.length)?`
+          <div class="okbox"><div class="oklbl">OKIZEME</div><div class="okchips">
+            ${(c.okiActions||[]).map(a=>`<span class="oktag">${a}</span>`).join('')}
+            ${(c.okiMoves||[]).map(i=>`<span class="oktag">${MOVES[i]?MOVES[i].名前:'?'}</span>`).join('')}
+          </div></div>`:''}
+        ${c.memo?`<div class="memo2">${c.memo}</div>`:''}
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  FLOW
+// ═══════════════════════════════════════════
+const flStyle=document.createElement('style');
+flStyle.textContent='.flb{padding:5px 12px;border-radius:4px;border:1px solid var(--border);background:var(--bg3);color:var(--dim);font-size:11px;cursor:pointer;white-space:nowrap;}.flb.on{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.1);}';
+document.head.appendChild(flStyle);
+(()=>{ document.getElementById('flBtns').innerHTML=['ALL',...SITS].map(s=>`<div class="flb ${s==='ALL'?'on':''}" onclick="setFF('${s}')">${s}</div>`).join(''); })();
+function setFF(s){ flowSit=s; document.querySelectorAll('.flb').forEach(b=>b.classList.toggle('on',b.textContent===s)); renderFlow(); }
+
+function renderFlow(){
+  const canvas=document.getElementById('flowCanvas');
+  const approved=DB.filter(c=>c.approved);
+  const combos=approved.filter(c=>flowSit==='ALL'||c.situation===flowSit);
+  if(!combos.length){ canvas.innerHTML=`<div class="fempty">${flowSit==='ALL'?'コンボを投稿・承認するとここに派生ツリーが表示されます':'「'+flowSit+'」のコンボがありません'}</div>`; return; }
+
+  const NW=148,NH=52,GX=60,GY=8,SNW=158,SNH=60,ONW=118,ONH=36;
+  const COL=[20,220,420,606,786];
+  const startMap={};
+  combos.forEach(c=>{ if(!c.seq||!c.seq.length)return; const sn=MOVES[c.seq[0]]?.名前||'?'; if(!startMap[sn])startMap[sn]=[]; startMap[sn].push(c); });
+  const starters=Object.keys(startMap);
+  let svgN='',svgE='',curY=28;
+
+  starters.forEach(sn=>{
+    const cs=startMap[sn]; const sm=MOVES.find(m=>m.名前===sn); const sc=ACOL[sm?.属性]||'#888';
+    const bH=cs.length*(SNH+GY); const snCX=COL[0]+NW/2,snCY=curY+bH/2;
+    svgN+=mkN(COL[0],snCY-NH/2,NW,NH,sc,sn,sm?.コマンド||'',true);
+    const okA=new Set(),okM=new Set(); let cy=curY;
+    cs.forEach(c=>{
+      const cCX=COL[1]+SNW/2,cCY=cy+SNH/2; const lm=MOVES[c.seq[c.seq.length-1]]; const lc=ACOL[lm?.属性]||'#888';
+      svgN+=mkCard(COL[1],cy,SNW,SNH,sc,c.title,c.dmg,c.situation);
+      svgE+=mkC(snCX,snCY,cCX-SNW/2,cCY,sc);
+      const eCX=COL[2]+NW/2,eCY=cy+NH/2;
+      svgN+=mkN(COL[2],cy,NW,NH,lc,lm?.名前||'?',lm?.コマンド||'',false);
+      svgE+=mkC(cCX+SNW/2,cCY,eCX-NW/2,eCY,sc);
+      (c.okiActions||[]).forEach(a=>okA.add(a)); (c.okiMoves||[]).forEach(i=>okM.add(i));
+      cy+=SNH+GY;
+    });
+    const om=curY+bH/2; const allO=[...okA].concat([...okM].map(i=>MOVES[i]?.名前||'?'));
+    if(allO.length){
+      const oCX=COL[3]+ONW/2,oCY=om; svgN+=mkOki(COL[3],om-ONH/2,ONW,ONH,allO);
+      let ey=curY; cs.forEach(c=>{ svgE+=mkC(COL[2]+NW,ey+NH/2,oCX-ONW/2,oCY,'#00d97e',true); ey+=SNH+GY; });
+      const nexts=[...new Set(approved.filter(nc=>(flowSit==='ALL'||nc.situation===flowSit)&&nc.seq&&nc.seq.length).map(nc=>MOVES[nc.seq[0]]?.名前||'?'))].filter(n=>n!==sn);
+      nexts.slice(0,3).forEach((ns,ni)=>{ const nm=MOVES.find(m=>m.名前===ns); const nc=ACOL[nm?.属性]||'#888'; const nCX=COL[4]+NW/2,nCY=curY+ni*(NH+GY*2);
+        svgN+=mkN(COL[4],nCY,NW,NH,nc,ns,nm?.コマンド||'',false,true); svgE+=mkC(oCX+ONW/2,oCY,nCX-NW/2,nCY,'#00d97e',true); });
+    } else { let ey=curY; cs.forEach(()=>{ svgE+=`<line x1="${COL[2]+NW}" y1="${ey+NH/2}" x2="${COL[3]+30}" y2="${ey+NH/2}" stroke="#252535" stroke-width="1.5" stroke-dasharray="4,4"/>`; ey+=SNH+GY; }); }
+    curY+=bH+22;
+  });
+
+  const svgW=COL[4]+NW+20, svgH=Math.max(curY+20,200);
+  const labs=[['始動技',COL[0]],['コンボ',COL[1]],['終端技',COL[2]],['起き攻め',COL[3]],['次始動',COL[4]]];
+  canvas.innerHTML=`<div style="margin-bottom:8px;font-size:11px;color:var(--dim)">${combos.length}コンボ${flowSit!=='ALL'?' / '+flowSit:''}</div>
+    <div style="overflow:auto"><svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="min-width:${svgW}px;display:block">
+      ${labs.map(([l,x])=>`<text x="${x+NW/2}" y="15" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="10" fill="#333" letter-spacing="2">${l}</text>`).join('')}
+      <line x1="0" y1="20" x2="${svgW}" y2="20" stroke="#1a1a28" stroke-width="1"/>
+      ${svgE}${svgN}</svg></div>`;
+}
+function mkN(x,y,w,h,c,name,cmd,isRoot,isNext=false){
+  return `<g opacity="${isNext?.5:1}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#0d0d1a" stroke="${c}" stroke-width="${isRoot?2.2:1.5}"/><rect x="${x}" y="${y}" width="${w}" height="2.5" rx="1.5" fill="${c}" opacity=".6"/>
+    <text x="${x+w/2}" y="${y+19}" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="10" font-weight="700" fill="${c}">${tr(name,9)}</text>
+    <text x="${x+w/2}" y="${y+32}" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" fill="#c9a84c">${tr(cmd,11)}</text>
+    ${isRoot?`<text x="${x+4}" y="${y+12}" font-family="'Bebas Neue',sans-serif" font-size="8" fill="${c}" opacity=".7">START</text>`:''}
+    ${isNext?`<text x="${x+w-4}" y="${y+12}" text-anchor="end" font-family="'Bebas Neue',sans-serif" font-size="8" fill="${c}" opacity=".7">NEXT</text>`:''}
+  </g>`;
+}
+function mkCard(x,y,w,h,c,title,dmg,sit){
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#0f0f1e" stroke="${c}" stroke-width="1.5"/><rect x="${x}" y="${y}" width="${w}" height="2" rx="1" fill="${c}" opacity=".4"/>
+    <text x="${x+w/2}" y="${y+15}" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="10" font-weight="700" fill="${c}">${tr(title,14)}</text>
+    <text x="${x+w/2}" y="${y+30}" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="14" fill="#c9a84c">${(dmg||0).toLocaleString()}dmg</text>
+    <text x="${x+w/2}" y="${y+44}" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="8" fill="#444">${sit||''}</text></g>`;
+}
+function mkOki(x,y,w,h,acts){ const d=acts.slice(0,3); const m=acts.length>3?`+${acts.length-3}`:'';
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#041a0e" stroke="#00d97e" stroke-width="1.5"/>
+    <text x="${x+w/2}" y="${y+13}" text-anchor="middle" font-family="'Bebas Neue',sans-serif" font-size="9" fill="#00d97e" letter-spacing="2">OKIZEME</text>
+    <text x="${x+w/2}" y="${y+27}" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="9" fill="#4fffb0">${d.map(a=>tr(a,5)).join('/')}${m?' '+m:''}</text></g>`;
+}
+function mkC(x1,y1,x2,y2,c,dash=false){ const mx=(x1+x2)/2;
+  return `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="${c}" stroke-width="1.7" fill="none" opacity=".42" ${dash?'stroke-dasharray="6,3"':''}/><polygon points="${x2},${y2} ${x2-5},${y2-3} ${x2-5},${y2+3}" fill="${c}" opacity=".55"/>`;
+}
+function tr(s,n){ return s&&s.length>n?s.slice(0,n)+'…':s||''; }
+
+// ═══════════════════════════════════════════
+//  CONTACT
+// ═══════════════════════════════════════════
+(()=>{ document.getElementById('catBtns').innerHTML=CATS.map(c=>`<div class="cb ${c==='質問'?'on':''}" onclick="setCat('${c}')">${c}</div>`).join(''); })();
+function setCat(c){ curCat=c; document.querySelectorAll('#catBtns .cb').forEach(b=>b.classList.toggle('on',b.textContent===c)); }
+async function sendContact(){
+  const body=document.getElementById('cBody').value.trim();
+  if(!body){ toast('内容を入力してください','err'); return; }
+  const btn=document.getElementById('sendBtn'); btn.disabled=true; btn.textContent='送信中…';
+  try{
+    await sbPost('contacts',{
+      subject:document.getElementById('cSubject').value.trim()||'（件名なし）',
+      body, name:document.getElementById('cName').value.trim(),
+      twitter:document.getElementById('cTwitter').value.trim(), category:curCat, status:'未対応'
+    });
+    toast('✓ 送信しました！','ok');
+    document.getElementById('cSubject').value=''; document.getElementById('cBody').value='';
+  }catch(e){ toast('送信失敗。Twitter @au6_twitch へ直接連絡してください','err'); }
+  finally{ btn.disabled=false; btn.textContent='送信する'; }
+}
+
+// ═══════════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════════
+let tTimer=null;
+function toast(msg,type='ok'){ const el=document.getElementById('toast'); el.textContent=msg; el.className='toast show '+(type==='err'?'err':'ok'); clearTimeout(tTimer); tTimer=setTimeout(()=>el.classList.remove('show'),3500); }
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+async function init(){
+  // Supabase接続済み：セットアップ画面を非表示
+  document.getElementById('setupScreen').style.display='none';
+  renderTable(); renderPalette(); updSeq();
+  try {
+    await loadCombos();
+    renderList(); renderFlow(); setSdot('ok');
+  } catch(e) {
+    setSdot('err');
+    toast('DB接続エラー: テーブルをまだ作成していない場合はSQL実行が必要です', 'err');
+  }
+}
+init();
+</script>
+</body>
+</html>
